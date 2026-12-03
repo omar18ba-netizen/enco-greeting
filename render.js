@@ -421,7 +421,6 @@ function render(canvas, o) {
   if (L === 'greeting') {
     if (cid && cid.logo) { let lh2 = Math.round((story ? 300 : wide ? 200 : 220) * (o.scale || 1)), lw2 = lh2 * cid.logo.width / cid.logo.height; if (lw2 > cw * .6) { lw2 = cw * .6; lh2 = lw2 * cid.logo.height / cid.logo.width; } add({ h: lh2, draw(c, y) { x.drawImage(cid.logo, c - lw2 / 2, y, lw2, lh2); } }, 0); }
     if (th.icon && !(cid && cid.logo)) { const R = Math.round((story ? 130 : wide ? 90 : 105) * (o.scale || 1)); add({ h: R * 2, draw(c, y) { x.strokeStyle = th.acc; x.lineWidth = 4; x.beginPath(); x.arc(c, y + R, R, 0, 7); x.stroke(); hicon(x, th.icon, c, y + R, R * 1.25, th.acc); } }, 0); }
-    if (o.toName) add(T(o.toName, 64, { wt: 600, color: th.ink, maxLines: 1, min: 34 }), 30);
     if (o.tag) pill(o.tag);
     if (o.title) add(tb(x, { text: o.title, fam: tf, wt: tw, size: Math.round((th.big ? 230 : deco ? 150 : th.comm ? 96 : 110) * big), min: 60, maxW: cw, maxLines: 2, lh: deco ? 1.35 : 1.2, color: th.dark ? th.acc : th.ink }), 34);
     if (o.sub) add(T(o.sub, 40, { lh: 1.55, maxW: cw }), 26);
@@ -430,6 +429,7 @@ function render(canvas, o) {
       add({ h: 2, draw(c, y) { x.strokeStyle = th.line; x.lineWidth = 2; x.beginPath(); x.moveTo(c - 120, y); x.lineTo(c + 120, y); x.stroke(); } }, 34);
       add(T(q[0] + o.duaText + q[1], 40, { fam: duaF, wt: duaW, maxW: cw * .9, maxLines: story ? 5 : 3, lh: 1.85, min: 24, color: th.ink }), 26);
       if (o.duaSrc) add(T(o.duaSrc, 26, { maxLines: 1, color: th.acc, wt: 500, min: 20 }), 10); }
+    if (o.toName) add(T(o.toName, 52, { wt: 600, color: th.ink, maxLines: 1, min: 30 }), 40);
     add({ h: 22, draw(c, y) { x.fillStyle = th.acc; for (let i = -1; i <= 1; i++) { x.save(); x.translate(c + i * 34, y + 11); x.rotate(Math.PI / 4); x.fillRect(-6, -6, 12, 12); x.restore(); } } }, 44);
     const img = th.dark ? assets.logoDark : assets.logoLight, lw = wide ? 300 : 300 * big, lh = img ? lw * img.height / img.width : 100;
     add({ h: lh, draw(c, y) { if (img) x.drawImage(img, c - lw / 2, y, lw, lh); } }, 44);

@@ -338,6 +338,10 @@ function render(canvas, o) {
   if (full) th = Object.assign({}, th, { dark: 1, ink: C.white, soft: 'rgba(242,243,238,.9)', acc: th.dark ? th.acc : C.green, line: 'rgba(242,243,238,.3)', onAcc: C.blue });
   const cid = o.cid && o.cid.on && (TH[o.theme] || {}).occ ? o.cid : null;
   if (cid) { const dk = lum(cid.c1) + lum(cid.c2) < 1; th = Object.assign({}, th, { dark: dk ? 1 : 0, ink: cid.ink, soft: rgba(cid.ink, .86), acc: cid.acc, line: rgba(cid.ink, .26), onAcc: dk ? cid.c2 : cid.c1, tf: cid.font || th.tf, tw: cid.font ? 400 : th.tw }); }
+  if (o.yc && /^#[0-9a-f]{6}$/i.test(o.yc) && th.comm && !cid) { /* لون السنة: لون مساند للأيام المجتمعية، يُظلَّل أو يُفتَّح حتى يبقى مقروءًا على الخلفية */
+    let yc = o.yc; const mix = (h, t, k) => { const a = hexRGB(h), b = hexRGB(t); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+    if (th.dark) { for (let i = 0; i < 8 && lum(yc) < .42; i++) yc = mix(yc, '#ffffff', .15); } else { for (let i = 0; i < 12 && lum(yc) > .5; i++) yc = mix(yc, '#0B2F4A', .12); }
+    th = Object.assign({}, th, { acc: yc, onAcc: lum(yc) > .6 ? '#12557B' : '#FFFFFF', line: rgba(yc, .45) }); }
   if (o.titleFont && th.occ && !(cid && cid.font)) th = Object.assign({}, th, { tf: o.titleFont, tw: FW[o.titleFont] || 400 });
   const duaF = o.duaFont || 'Amiri', duaW = duaF === 'Rubik' ? 500 : FW[duaF] || 400;
   canvas.width = W; canvas.height = H; const x = canvas.getContext('2d');

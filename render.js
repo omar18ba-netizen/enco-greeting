@@ -116,6 +116,15 @@ const DUAS = {
 };
 function hills(x, W, H, cols) { cols.forEach((c, i) => { x.fillStyle = c; x.beginPath(); const b = H * (.82 + i * .05); x.moveTo(0, H); x.lineTo(0, b); for (let X = 0; X <= W; X += 30) x.lineTo(X, b - Math.sin((X / W) * Math.PI * (1.4 + i * .5) + i) * H * (.05 - i * .012) - (i === 0 && Math.abs(X - W * .62) < W * .18 ? (1 - Math.abs(X - W * .62) / (W * .18)) * H * .07 : 0)); x.lineTo(W, H); x.closePath(); x.fill(); }); }
 function bgArafah(x, W, H) { lin(x, W, H, '#FBF1DD', '#EBCB93'); radial(x, W * .5, H * .62, W * .55, 'rgba(255,220,150,.55)'); pattern8(x, W, H, 160, '#8A5A1E', .05); hills(x, W, H, ['rgba(176,128,70,.22)', 'rgba(150,104,52,.26)', 'rgba(120,80,38,.3)']); }
+function minaret(x, cx, w, top, base) { x.beginPath(); x.rect(cx - w / 2, top + w * 1.6, w, base - top - w * 1.6); x.moveTo(cx - w * .75, top + w * 1.6); x.lineTo(cx, top); x.lineTo(cx + w * .75, top + w * 1.6); x.closePath(); x.fill(); x.fillRect(cx - w * .95, top + (base - top) * .38, w * 1.9, w * .35); x.beginPath(); x.arc(cx, top - w * .5, w * .32, 0, 7); x.fill(); }
+function mosque(x, W, H, col, k, by) { x.save(); x.fillStyle = col; const cx = W * .5, r = W * .17 * k, b = by;
+  x.beginPath(); x.moveTo(cx - r, b); x.bezierCurveTo(cx - r, b - r * 1.25, cx - r * .22, b - r * 1.15, cx, b - r * 1.7); x.bezierCurveTo(cx + r * .22, b - r * 1.15, cx + r, b - r * 1.25, cx + r, b); x.closePath(); x.fill();
+  x.fillRect(cx - r * 1.45, b - r * .38, r * 2.9, H - b + r * .38); x.fillRect(cx - r * .03, b - r * 2.15, r * .06, r * .5); x.beginPath(); x.arc(cx, b - r * 2.2, r * .07, 0, 7); x.fill();
+  for (const sg of [-1, 1]) { minaret(x, cx + sg * r * 2.05, r * .2, b - r * 2.5, b + r * .2); x.fillRect(cx + sg * r * 1.45 - (sg > 0 ? 0 : r * .35), b - r * .1, r * .35, r * .3); }
+  x.restore(); }
+function bgJumuah(x, W, H) { lin(x, W, H, '#F7FAF3', '#D3E8DC'); radial(x, W * .5, H * .16, W * .75, 'rgba(255,240,190,.75)'); pattern8(x, W, H, 150, '#0F6F7A', .045);
+  x.save(); x.globalAlpha = .5; x.strokeStyle = '#E3B85C'; x.lineWidth = 2; for (let i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(W * .5, -40); x.lineTo(W * .5 + i * W * .28, H * .62); x.stroke(); } x.restore();
+  mosque(x, W, H, 'rgba(15,111,122,.10)', .78, H * .83); mosque(x, W, H, 'rgba(15,111,122,.13)', 1, H * .915); }
 function bgHijri(x, W, H) { lin(x, W, H, '#0A2A33', '#0F4A55'); radial(x, W * .5, H * .3, W * .6, 'rgba(164,202,98,.16)'); pattern8(x, W, H, 150, '#D8C27A', .06); dots(x, W, H, 110, '#F2EBD3', 21, H * .65); const s = Math.min(W, H) / 1080; crescent(x, W * .82, H * .16 + (H > W ? 80 : 0), 52 * s, '#E9D48E'); }
 
 Object.assign(TH, {
@@ -124,6 +133,14 @@ Object.assign(TH, {
   hijri: { occ: 1, rel: 1, name: 'العام الهجري', dark: 1, ink: '#F2EBD3', soft: 'rgba(242,235,211,.86)', acc: '#E0C978', line: 'rgba(224,201,120,.3)', onAcc: '#0A2A33', tf: 'Aref Ruqaa', tw: 700, sw: ['#0A2A33', '#0F4A55', '#E0C978'], bg: bgHijri,
     g: { title: 'عام هجري سعيد', sub: 'كل عام وأنتم بخير بمناسبة العام الهجري الجديد' }, ge: { title: 'Happy Hijri New Year', sub: 'Wishing you a blessed new Hijri year' } }
 });
+TH.jumuah = { occ: 1, rel: 1, name: 'يوم الجمعة', dark: 0, ink: '#0B4A55', soft: 'rgba(11,74,85,.86)', acc: '#0F6F7A', line: 'rgba(11,74,85,.22)', onAcc: '#FFFFFF', tf: 'Aref Ruqaa', tw: 700, sw: ['#F7FAF3', '#D3E8DC', '#0F6F7A'], bg: bgJumuah,
+  g: { title: 'جمعة مباركة', sub: 'أسأل الله أن يجعله يوم خير وبركة عليكم، وأن يتقبل منا ومنكم صالح الأعمال' }, ge: { title: 'Blessed Friday', sub: 'Wishing you a Jumu\'ah full of peace, goodness and blessings' } };
+DUAS.jumuah = [
+  { t: 'الصلاة على النبي', d: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ', s: 'يُستحب الإكثار منها يوم الجمعة' },
+  { t: 'دعاء من القرآن', d: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', s: 'سورة البقرة: ٢٠١' },
+  { t: 'شرح الصدر', d: 'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي', s: 'سورة طه: ٢٥-٢٦' },
+  { t: 'الإعانة على العبادة', d: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ', s: 'رواه أبو داود والنسائي' }
+];
 ['ramadan', 'fitr', 'adha'].forEach(k => TH[k].rel = 1);
 
 function bgNewYear(x, W, H) {
